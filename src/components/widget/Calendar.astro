@@ -59,6 +59,20 @@ const postUrlPrefix = url("/posts/");
 ---
 
 <WidgetLayout name={i18n(I18nKey.calendar)} showTitle={showTitle} id="calendar-widget" class={className} style={style}>
+  <weather-calendar class="block min-w-0">
+  <section aria-label="附近天气" class="mb-3 border-b border-(--line-divider) pb-3">
+    <div class="flex items-center justify-between gap-2 text-sm">
+      <div class="min-w-0">
+        <div class="font-medium text-neutral-900 dark:text-neutral-100">附近天气 <span data-weather-now class="ml-1 font-semibold text-(--primary)"></span></div>
+        <div data-weather-status class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400" aria-live="polite">正在获取位置…</div>
+      </div>
+      <span data-weather-condition class="shrink-0 text-xs text-neutral-600 dark:text-neutral-300"></span>
+    </div>
+    <div data-weather-scroll class="weather-hour-strip mt-2 max-w-full overflow-x-auto" hidden>
+      <div data-weather-hours class="flex w-max gap-1 pb-1"></div>
+    </div>
+    <input data-weather-slider class="weather-time-slider mt-1 w-full" type="range" min="0" max="100" value="50" aria-label="浏览 48 小时天气" hidden />
+  </section>
   <div class="calendar-container">
     <div class="flex justify-between items-center mb-2">
         <button id="prev-month-btn" class="btn-plain rounded-lg w-8 h-8 flex items-center justify-center hover:bg-(--btn-plain-bg-hover) transition-colors" aria-label="Previous Month">
@@ -119,7 +133,25 @@ const postUrlPrefix = url("/posts/");
       </div>
     </div>
   </div>
+  <section data-weather-chart-section aria-label="48 小时气温" class="mt-3 border-t border-(--line-divider) pt-3" hidden>
+    <div class="flex items-center justify-between gap-2 text-xs">
+      <h3 class="font-medium text-neutral-900 dark:text-neutral-100">48 小时气温</h3>
+      <span class="text-neutral-500 dark:text-neutral-400">过去 24h · 未来 24h</span>
+    </div>
+    <div class="mt-2 h-32 w-full"><canvas data-weather-chart role="img" aria-label="过去和未来 48 小时气温折线图"></canvas></div>
+    <div data-weather-chart-error class="mt-2 text-xs text-red-600 dark:text-red-400" hidden></div>
+    <table class="sr-only">
+      <caption>逐小时天气和气温</caption>
+      <thead><tr><th scope="col">时间</th><th scope="col">天气</th><th scope="col">气温</th></tr></thead>
+      <tbody data-weather-table></tbody>
+    </table>
+  </section>
+  </weather-calendar>
 </WidgetLayout>
+
+<script>
+  import "@/utils/weather-calendar";
+</script>
 
 <script is:inline data-swup-ignore-script define:vars={{ monthNames, weekDays, yearText, currentLang, calendarDataUrl, postUrlPrefix, heatmapWeekTemplate }}>
   // State variables
@@ -618,6 +650,14 @@ const postUrlPrefix = url("/posts/");
 </script>
 
 <style>
+  .weather-hour-strip { scrollbar-width: none; }
+  .weather-hour-strip::-webkit-scrollbar { display: none; }
+  .weather-time-slider { appearance: none; height: 22px; background: transparent; cursor: pointer; }
+  .weather-time-slider::-webkit-slider-runnable-track { height: 5px; border-radius: 5px; background: var(--btn-regular-bg); }
+  .weather-time-slider::-webkit-slider-thumb { appearance: none; width: 42px; height: 18px; margin-top: -7px; border-radius: 5px; background: var(--primary); }
+  .weather-time-slider::-moz-range-track { height: 5px; border-radius: 5px; background: var(--btn-regular-bg); }
+  .weather-time-slider::-moz-range-thumb { width: 42px; height: 18px; border: 0; border-radius: 5px; background: var(--primary); }
+
   :global(.calendar-day) {
     transition: all 0.2s ease;
     min-height: 32px;
